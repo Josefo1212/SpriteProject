@@ -7,6 +7,7 @@ export default class Sprite {
       'walk': new Animation('Imagenes', '2_WALK', 6)
     };
     this.state = 'idle';
+    this.flipped = false;
   }
 
   setState(newState) {
@@ -23,6 +24,6 @@ export default class Sprite {
   }
 
   render(ctx, x, y) {
-    this.animations[this.state]?.render(ctx, x, y);
+    this.animations[this.state]?.render(ctx, x, y, this.flipped);
   }
 }

@@ -81,8 +81,18 @@ export default class Animation {
     }
   }
 
-  render(ctx, x, y) {
+  render(ctx, x, y, flipped = false) {
     if (!this.ready || !this.images[this.frame]) return;
-    ctx.drawImage(this.images[this.frame], x, y, this.width, this.height);
+
+    if (flipped) {
+      ctx.save();
+      // Trasladar al centro de la imagen, escalar (voltear) y dibujar
+      ctx.translate(x + this.width / 2, y + this.height / 2);
+      ctx.scale(-1, 1);
+      ctx.drawImage(this.images[this.frame], -this.width / 2, -this.height / 2, this.width, this.height);
+      ctx.restore();
+    } else {
+      ctx.drawImage(this.images[this.frame], x, y, this.width, this.height);
+    }
   }
 }

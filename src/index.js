@@ -42,10 +42,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (keys.ArrowLeft) {
       posX = Math.max(0, posX - CONFIG.SPEED);
       moving = true;
+      sprite.flipped = true; // Si el personaje original mira a la derecha, true lo voltea a la izquierda
     }
     if (keys.ArrowRight) {
       posX = Math.min(canvas.width - CONFIG.SPRITE_SIZE, posX + CONFIG.SPEED);
       moving = true;
+      sprite.flipped = false; // false lo deja en su dirección original
     }
     if (keys.ArrowUp) {
       posY = Math.max(0, posY - CONFIG.SPEED);
@@ -77,7 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.moveTo(0, j);
       ctx.lineTo(canvas.width, j);
     }
-    ctx.stroke(); 
+    ctx.stroke();
 
     sprite.update();
     sprite.render(ctx, posX, posY);
@@ -88,6 +90,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     requestAnimationFrame(loop);
   }
-  
+
   loop();
 });
