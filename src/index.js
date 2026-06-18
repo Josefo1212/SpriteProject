@@ -8,88 +8,81 @@ const keys = {
   ArrowDown: false
 };
 
+const CONFIG = {
+  SPEED: 3,
+  SPRITE_SIZE: 120,
+  BOTTOM_PADDING: 130
+};
+
 let posX = 350;
 let posY = 150;
-const SPEED = 3;
 
-document.addEventListener('keydown', (e) => {
+const handleKey = (e, isPressed) => {
   if (e.key in keys) {
-    keys[e.key] = true;
+    keys[e.key] = isPressed;
     e.preventDefault();
   }
-});
+};
 
-document.addEventListener('keyup', (e) => {
-  if (e.key in keys) {
-    keys[e.key] = false;
-    e.preventDefault();
-  }
-});
+document.addEventListener('keydown', (e) => handleKey(e, true));
+document.addEventListener('keyup', (e) => handleKey(e, false));
 
 document.addEventListener('DOMContentLoaded', () => {
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
 
+  const backgroundGradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  backgroundGradient.addColorStop(0, '#1a1a3e');
+  backgroundGradient.addColorStop(0.5, '#2a1a4e');
+  backgroundGradient.addColorStop(1, '#0a0a2a');
+
   function loop() {
     let moving = false;
 
     if (keys.ArrowLeft) {
-      posX -= SPEED;
-      if (posX < 0) posX = 0;
+      posX = Math.max(0, posX - CONFIG.SPEED);
       moving = true;
     }
     if (keys.ArrowRight) {
-      posX += SPEED;
-      if (posX > canvas.width - 120) posX = canvas.width - 120;
+      posX = Math.min(canvas.width - CONFIG.SPRITE_SIZE, posX + CONFIG.SPEED);
       moving = true;
     }
     if (keys.ArrowUp) {
-      posY -= SPEED;
-      if (posY < 0) posY = 0;
+      posY = Math.max(0, posY - CONFIG.SPEED);
       moving = true;
     }
     if (keys.ArrowDown) {
-      posY += SPEED;
-      if (posY > canvas.height - 130) posY = canvas.height - 130;
+      posY = Math.min(canvas.height - CONFIG.BOTTOM_PADDING, posY + CONFIG.SPEED);
       moving = true;
     }
 
-    if (moving) {
-      if (sprite.state !== 'walk') {
-        sprite.setState('walk');
-      }
-    } else {
-      if (sprite.state !== 'idle') {
-        sprite.setState('idle');
-      }
+    const targetState = moving ? 'walk' : 'idle';
+    if (sprite.state !== targetState) {
+      sprite.setState(targetState);
     }
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    gradient.addColorStop(0, '#1a1a3e');
-    gradient.addColorStop(0.5, '#2a1a4e');
-    gradient.addColorStop(1, '#0a0a2a');
-    ctx.fillStyle = gradient;
+    ctx.fillStyle = backgroundGradient;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    for(let i = 0; i <= canvas.width; i += 50) {
-      ctx.strokeStyle = 'rgba(255,255,255,0.03)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+
+    for (let i = 0; i <= canvas.width; i += 50) {
       ctx.moveTo(i, 0);
       ctx.lineTo(i, canvas.height);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(0, i);
-      ctx.lineTo(canvas.width, i);
-      ctx.stroke();
     }
+    for (let j = 0; j <= canvas.height; j += 50) {
+      ctx.moveTo(0, j);
+      ctx.lineTo(canvas.width, j);
+    }
+    ctx.stroke(); 
 
     sprite.update();
     sprite.render(ctx, posX, posY);
 
-    ctx.fillStyle = 'rgba(255,255,255,0.2)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
     ctx.font = '12px Arial';
     ctx.fillText(`X: ${Math.round(posX)} Y: ${Math.round(posY)}`, 10, 25);
 
